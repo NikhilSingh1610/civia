@@ -1,0 +1,2862 @@
+{
+  "C:\\Users\\nikhi\\OneDrive\\Desktop\\Civa\\civia\\functions\\serverless.yml": {
+    "versionFramework": "4.35.0",
+    "servicePath": "C:\\Users\\nikhi\\OneDrive\\Desktop\\Civa\\civia\\functions\\serverless.yml",
+    "serviceConfigFileName": "serverless.yml",
+    "service": {
+      "service": "civia-lambdas",
+      "frameworkVersion": "4",
+      "provider": {
+        "name": "aws",
+        "region": "us-east-1",
+        "runtime": "nodejs22.x",
+        "stage": "dev",
+        "deploymentBucket": "civia",
+        "memorySize": 512,
+        "timeout": 30,
+        "architecture": "arm64",
+        "iam": {
+          "role": {
+            "statements": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "logs:CreateLogGroup",
+                  "logs:CreateLogStream",
+                  "logs:PutLogEvents"
+                ],
+                "Resource": "arn:aws:logs:*:*:*"
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:Query",
+                  "dynamodb:Scan",
+                  "dynamodb:GetItem",
+                  "dynamodb:PutItem",
+                  "dynamodb:UpdateItem",
+                  "dynamodb:DeleteItem",
+                  "dynamodb:DescribeStream",
+                  "dynamodb:GetRecords",
+                  "dynamodb:GetShardIterator",
+                  "dynamodb:ListStreams"
+                ],
+                "Resource": "arn:aws:dynamodb:us-east-1:260448776056:table/*"
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "s3:GetObject",
+                  "s3:PutObject",
+                  "s3:DeleteObject"
+                ],
+                "Resource": "arn:aws:s3:::*"
+              },
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "execute-api:ManageConnections"
+                ],
+                "Resource": "arn:aws:execute-api:*:*:*/@connections/*"
+              }
+            ]
+          }
+        },
+        "environment": {
+          "STAGE": "dev",
+          "REGION": "us-east-1"
+        },
+        "versionFunctions": true,
+        "compiledCloudFormationTemplate": {
+          "AWSTemplateFormatVersion": "2010-09-09",
+          "Description": "The AWS CloudFormation template for this Serverless application",
+          "Resources": {
+            "HelloWorldLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/civia-lambdas-dev-helloWorld"
+              }
+            },
+            "SimpleEchoLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/civia-lambdas-dev-simpleEcho"
+              }
+            },
+            "AlertProcessorLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/civia-lambdas-dev-alertProcessor"
+              }
+            },
+            "OnConnectLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/civia-lambdas-dev-onConnect"
+              }
+            },
+            "OnDisconnectLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/civia-lambdas-dev-onDisconnect"
+              }
+            },
+            "OnDefaultLogGroup": {
+              "Type": "AWS::Logs::LogGroup",
+              "Properties": {
+                "LogGroupName": "/aws/lambda/civia-lambdas-dev-onDefault"
+              }
+            },
+            "IamRoleLambdaExecution": {
+              "Type": "AWS::IAM::Role",
+              "Properties": {
+                "AssumeRolePolicyDocument": {
+                  "Version": "2012-10-17",
+                  "Statement": [
+                    {
+                      "Effect": "Allow",
+                      "Principal": {
+                        "Service": [
+                          "lambda.amazonaws.com"
+                        ]
+                      },
+                      "Action": [
+                        "sts:AssumeRole"
+                      ]
+                    }
+                  ]
+                },
+                "Policies": [
+                  {
+                    "PolicyName": {
+                      "Fn::Join": [
+                        "-",
+                        [
+                          "civia-lambdas",
+                          "dev",
+                          "lambda"
+                        ]
+                      ]
+                    },
+                    "PolicyDocument": {
+                      "Version": "2012-10-17",
+                      "Statement": [
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:CreateLogStream",
+                            "logs:CreateLogGroup",
+                            "logs:TagResource"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/civia-lambdas-dev*:*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:PutLogEvents"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/civia-lambdas-dev*:*:*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "logs:CreateLogGroup",
+                            "logs:CreateLogStream",
+                            "logs:PutLogEvents"
+                          ],
+                          "Resource": "arn:aws:logs:*:*:*"
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "dynamodb:Query",
+                            "dynamodb:Scan",
+                            "dynamodb:GetItem",
+                            "dynamodb:PutItem",
+                            "dynamodb:UpdateItem",
+                            "dynamodb:DeleteItem",
+                            "dynamodb:DescribeStream",
+                            "dynamodb:GetRecords",
+                            "dynamodb:GetShardIterator",
+                            "dynamodb:ListStreams"
+                          ],
+                          "Resource": "arn:aws:dynamodb:us-east-1:260448776056:table/*"
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "s3:GetObject",
+                            "s3:PutObject",
+                            "s3:DeleteObject"
+                          ],
+                          "Resource": "arn:aws:s3:::*"
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "execute-api:ManageConnections"
+                          ],
+                          "Resource": "arn:aws:execute-api:*:*:*/@connections/*"
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "execute-api:ManageConnections"
+                          ],
+                          "Resource": [
+                            {
+                              "Fn::Sub": "arn:${AWS::Partition}:execute-api:*:*:*/@connections/*"
+                            }
+                          ]
+                        },
+                        {
+                          "Effect": "Allow",
+                          "Action": [
+                            "dynamodb:GetRecords",
+                            "dynamodb:GetShardIterator",
+                            "dynamodb:DescribeStream",
+                            "dynamodb:ListStreams"
+                          ],
+                          "Resource": [
+                            "arn:aws:dynamodb:us-east-1:123456789012:table/reports/stream/2021-01-01T00:00:00.000"
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "Path": "/",
+                "RoleName": {
+                  "Fn::Join": [
+                    "-",
+                    [
+                      "civia-lambdas",
+                      "dev",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      "lambdaRole"
+                    ]
+                  ]
+                }
+              }
+            },
+            "HelloWorldLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "civia",
+                  "S3Key": "serverless/civia-lambdas/dev/1777827537488-2026-05-03T16:58:57.488Z/helloWorld.zip"
+                },
+                "Handler": "lib/lambdaHandlers.helloWorld",
+                "Runtime": "nodejs22.x",
+                "FunctionName": "civia-lambdas-dev-helloWorld",
+                "MemorySize": 512,
+                "Timeout": 30,
+                "Architectures": [
+                  "arm64"
+                ],
+                "Environment": {
+                  "Variables": {
+                    "STAGE": "dev",
+                    "REGION": "us-east-1"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "HelloWorldLogGroup"
+              ]
+            },
+            "SimpleEchoLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "civia",
+                  "S3Key": "serverless/civia-lambdas/dev/1777827537488-2026-05-03T16:58:57.488Z/simpleEcho.zip"
+                },
+                "Handler": "lib/lambdaHandlers.simpleEcho",
+                "Runtime": "nodejs22.x",
+                "FunctionName": "civia-lambdas-dev-simpleEcho",
+                "MemorySize": 512,
+                "Timeout": 30,
+                "Architectures": [
+                  "arm64"
+                ],
+                "Environment": {
+                  "Variables": {
+                    "STAGE": "dev",
+                    "REGION": "us-east-1"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "SimpleEchoLogGroup"
+              ]
+            },
+            "AlertProcessorLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "civia",
+                  "S3Key": "serverless/civia-lambdas/dev/1777827537488-2026-05-03T16:58:57.488Z/alertProcessor.zip"
+                },
+                "Handler": "lib/lambdaHandlers.alertProcessor",
+                "Runtime": "nodejs22.x",
+                "FunctionName": "civia-lambdas-dev-alertProcessor",
+                "MemorySize": 512,
+                "Timeout": 30,
+                "Architectures": [
+                  "arm64"
+                ],
+                "Environment": {
+                  "Variables": {
+                    "STAGE": "dev",
+                    "REGION": "us-east-1",
+                    "WS_CONNECTION_TABLE": "ws_connections",
+                    "WS_API_ENDPOINT": "https://abcdef123.execute-api.us-east-1.amazonaws.com/dev"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "AlertProcessorLogGroup"
+              ]
+            },
+            "OnConnectLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "civia",
+                  "S3Key": "serverless/civia-lambdas/dev/1777827537488-2026-05-03T16:58:57.488Z/onConnect.zip"
+                },
+                "Handler": "lib/lambdaHandlers.onConnect",
+                "Runtime": "nodejs22.x",
+                "FunctionName": "civia-lambdas-dev-onConnect",
+                "MemorySize": 512,
+                "Timeout": 30,
+                "Architectures": [
+                  "arm64"
+                ],
+                "Environment": {
+                  "Variables": {
+                    "STAGE": "dev",
+                    "REGION": "us-east-1",
+                    "WS_CONNECTION_TABLE": "ws_connections"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "OnConnectLogGroup"
+              ]
+            },
+            "OnDisconnectLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "civia",
+                  "S3Key": "serverless/civia-lambdas/dev/1777827537488-2026-05-03T16:58:57.488Z/onDisconnect.zip"
+                },
+                "Handler": "lib/lambdaHandlers.onDisconnect",
+                "Runtime": "nodejs22.x",
+                "FunctionName": "civia-lambdas-dev-onDisconnect",
+                "MemorySize": 512,
+                "Timeout": 30,
+                "Architectures": [
+                  "arm64"
+                ],
+                "Environment": {
+                  "Variables": {
+                    "STAGE": "dev",
+                    "REGION": "us-east-1",
+                    "WS_CONNECTION_TABLE": "ws_connections"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "OnDisconnectLogGroup"
+              ]
+            },
+            "OnDefaultLambdaFunction": {
+              "Type": "AWS::Lambda::Function",
+              "Properties": {
+                "Code": {
+                  "S3Bucket": "civia",
+                  "S3Key": "serverless/civia-lambdas/dev/1777827537488-2026-05-03T16:58:57.488Z/onDefault.zip"
+                },
+                "Handler": "lib/lambdaHandlers.onDefault",
+                "Runtime": "nodejs22.x",
+                "FunctionName": "civia-lambdas-dev-onDefault",
+                "MemorySize": 512,
+                "Timeout": 30,
+                "Architectures": [
+                  "arm64"
+                ],
+                "Environment": {
+                  "Variables": {
+                    "STAGE": "dev",
+                    "REGION": "us-east-1"
+                  }
+                },
+                "Role": {
+                  "Fn::GetAtt": [
+                    "IamRoleLambdaExecution",
+                    "Arn"
+                  ]
+                }
+              },
+              "DependsOn": [
+                "OnDefaultLogGroup"
+              ]
+            },
+            "SimpleEchoLambdaVersionUBle0YXVDXmpYB8sLmH2RJMn68wgOoFIwnRKCmuPs": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "SimpleEchoLambdaFunction"
+                },
+                "CodeSha256": "tdG7b2i6/AfWzaw2baFssuZRXDuGVUsJ3P6AzOGYs8I="
+              }
+            },
+            "HelloWorldLambdaVersionqPJ8bDZH3xntWYat5rgKkqwnduoCa3rfDTOEyBpxXg": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "HelloWorldLambdaFunction"
+                },
+                "CodeSha256": "tdG7b2i6/AfWzaw2baFssuZRXDuGVUsJ3P6AzOGYs8I="
+              }
+            },
+            "OnDefaultLambdaVersionxCWpliadG2cqyDNqEIPf3KMoMlI1dLhIEhN07QZ8": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "OnDefaultLambdaFunction"
+                },
+                "CodeSha256": "tdG7b2i6/AfWzaw2baFssuZRXDuGVUsJ3P6AzOGYs8I="
+              }
+            },
+            "AlertProcessorLambdaVersionyUYqpkb6xBV74QiOsqGhWcwfnkHB8l3rzvQqqJnPBTY": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "AlertProcessorLambdaFunction"
+                },
+                "CodeSha256": "tdG7b2i6/AfWzaw2baFssuZRXDuGVUsJ3P6AzOGYs8I="
+              }
+            },
+            "OnDisconnectLambdaVersionNd5m8lZPWdmHqw3WpnnDYdH5zeUqlwpGRrw6fLU": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "OnDisconnectLambdaFunction"
+                },
+                "CodeSha256": "tdG7b2i6/AfWzaw2baFssuZRXDuGVUsJ3P6AzOGYs8I="
+              }
+            },
+            "OnConnectLambdaVersionPOiLzl0EPlWZuP9QW5FYu2KAGx4uM10SaE29kbQEYE": {
+              "Type": "AWS::Lambda::Version",
+              "DeletionPolicy": "Retain",
+              "Properties": {
+                "FunctionName": {
+                  "Ref": "OnConnectLambdaFunction"
+                },
+                "CodeSha256": "tdG7b2i6/AfWzaw2baFssuZRXDuGVUsJ3P6AzOGYs8I="
+              }
+            },
+            "ApiGatewayRestApi": {
+              "Type": "AWS::ApiGateway::RestApi",
+              "Properties": {
+                "Name": "dev-civia-lambdas",
+                "EndpointConfiguration": {
+                  "Types": [
+                    "EDGE"
+                  ]
+                },
+                "Policy": ""
+              }
+            },
+            "ApiGatewayResourceHello": {
+              "Type": "AWS::ApiGateway::Resource",
+              "Properties": {
+                "ParentId": {
+                  "Fn::GetAtt": [
+                    "ApiGatewayRestApi",
+                    "RootResourceId"
+                  ]
+                },
+                "PathPart": "hello",
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                }
+              }
+            },
+            "ApiGatewayResourceEcho": {
+              "Type": "AWS::ApiGateway::Resource",
+              "Properties": {
+                "ParentId": {
+                  "Fn::GetAtt": [
+                    "ApiGatewayRestApi",
+                    "RootResourceId"
+                  ]
+                },
+                "PathPart": "echo",
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                }
+              }
+            },
+            "ApiGatewayMethodHelloOptions": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "AuthorizationType": "NONE",
+                "HttpMethod": "OPTIONS",
+                "MethodResponses": [
+                  {
+                    "StatusCode": "200",
+                    "ResponseParameters": {
+                      "method.response.header.Access-Control-Allow-Origin": true,
+                      "method.response.header.Access-Control-Allow-Headers": true,
+                      "method.response.header.Access-Control-Allow-Methods": true
+                    },
+                    "ResponseModels": {}
+                  }
+                ],
+                "RequestParameters": {},
+                "Integration": {
+                  "Type": "MOCK",
+                  "RequestTemplates": {
+                    "application/json": "{statusCode:200}"
+                  },
+                  "ContentHandling": "CONVERT_TO_TEXT",
+                  "IntegrationResponses": [
+                    {
+                      "StatusCode": "200",
+                      "ResponseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'",
+                        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,X-Amzn-Trace-Id'",
+                        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET'"
+                      },
+                      "ResponseTemplates": {
+                        "application/json": ""
+                      }
+                    }
+                  ]
+                },
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceHello"
+                },
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                }
+              }
+            },
+            "ApiGatewayMethodEchoOptions": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "AuthorizationType": "NONE",
+                "HttpMethod": "OPTIONS",
+                "MethodResponses": [
+                  {
+                    "StatusCode": "200",
+                    "ResponseParameters": {
+                      "method.response.header.Access-Control-Allow-Origin": true,
+                      "method.response.header.Access-Control-Allow-Headers": true,
+                      "method.response.header.Access-Control-Allow-Methods": true
+                    },
+                    "ResponseModels": {}
+                  }
+                ],
+                "RequestParameters": {},
+                "Integration": {
+                  "Type": "MOCK",
+                  "RequestTemplates": {
+                    "application/json": "{statusCode:200}"
+                  },
+                  "ContentHandling": "CONVERT_TO_TEXT",
+                  "IntegrationResponses": [
+                    {
+                      "StatusCode": "200",
+                      "ResponseParameters": {
+                        "method.response.header.Access-Control-Allow-Origin": "'*'",
+                        "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,X-Amzn-Trace-Id'",
+                        "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,POST'"
+                      },
+                      "ResponseTemplates": {
+                        "application/json": ""
+                      }
+                    }
+                  ]
+                },
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceEcho"
+                },
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                }
+              }
+            },
+            "ApiGatewayMethodHelloGet": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "HttpMethod": "GET",
+                "RequestParameters": {},
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceHello"
+                },
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "ApiKeyRequired": "<REDACTED>",
+                "AuthorizationType": "NONE",
+                "Integration": {
+                  "IntegrationHttpMethod": "POST",
+                  "Type": "AWS_PROXY",
+                  "Uri": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":apigateway:",
+                        {
+                          "Ref": "AWS::Region"
+                        },
+                        ":lambda:path/2015-03-31/functions/",
+                        {
+                          "Fn::GetAtt": [
+                            "HelloWorldLambdaFunction",
+                            "Arn"
+                          ]
+                        },
+                        "/invocations"
+                      ]
+                    ]
+                  }
+                },
+                "MethodResponses": []
+              },
+              "DependsOn": [
+                "HelloWorldLambdaPermissionApiGateway"
+              ]
+            },
+            "ApiGatewayMethodEchoPost": {
+              "Type": "AWS::ApiGateway::Method",
+              "Properties": {
+                "HttpMethod": "POST",
+                "RequestParameters": {},
+                "ResourceId": {
+                  "Ref": "ApiGatewayResourceEcho"
+                },
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "ApiKeyRequired": "<REDACTED>",
+                "AuthorizationType": "NONE",
+                "Integration": {
+                  "IntegrationHttpMethod": "POST",
+                  "Type": "AWS_PROXY",
+                  "Uri": {
+                    "Fn::Join": [
+                      "",
+                      [
+                        "arn:",
+                        {
+                          "Ref": "AWS::Partition"
+                        },
+                        ":apigateway:",
+                        {
+                          "Ref": "AWS::Region"
+                        },
+                        ":lambda:path/2015-03-31/functions/",
+                        {
+                          "Fn::GetAtt": [
+                            "SimpleEchoLambdaFunction",
+                            "Arn"
+                          ]
+                        },
+                        "/invocations"
+                      ]
+                    ]
+                  }
+                },
+                "MethodResponses": []
+              },
+              "DependsOn": [
+                "SimpleEchoLambdaPermissionApiGateway"
+              ]
+            },
+            "ApiGatewayDeployment1777827468918": {
+              "Type": "AWS::ApiGateway::Deployment",
+              "Properties": {
+                "RestApiId": {
+                  "Ref": "ApiGatewayRestApi"
+                },
+                "StageName": "dev"
+              },
+              "DependsOn": [
+                "ApiGatewayMethodHelloOptions",
+                "ApiGatewayMethodEchoOptions",
+                "ApiGatewayMethodHelloGet",
+                "ApiGatewayMethodEchoPost"
+              ]
+            },
+            "HelloWorldLambdaPermissionApiGateway": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "HelloWorldLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Ref": "ApiGatewayRestApi"
+                      },
+                      "/*/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "SimpleEchoLambdaPermissionApiGateway": {
+              "Type": "AWS::Lambda::Permission",
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "SimpleEchoLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com",
+                "SourceArn": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":execute-api:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":",
+                      {
+                        "Ref": "AWS::AccountId"
+                      },
+                      ":",
+                      {
+                        "Ref": "ApiGatewayRestApi"
+                      },
+                      "/*/*"
+                    ]
+                  ]
+                }
+              }
+            },
+            "WebsocketsApi": {
+              "Type": "AWS::ApiGatewayV2::Api",
+              "Properties": {
+                "Name": "dev-civia-lambdas-websockets",
+                "RouteSelectionExpression": "$request.body.action",
+                "Description": "Serverless Websockets",
+                "ProtocolType": "WEBSOCKET"
+              }
+            },
+            "OnConnectWebsocketsIntegration": {
+              "Type": "AWS::ApiGatewayV2::Integration",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "WebsocketsApi"
+                },
+                "IntegrationType": "AWS_PROXY",
+                "IntegrationUri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "OnConnectLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              }
+            },
+            "OnDisconnectWebsocketsIntegration": {
+              "Type": "AWS::ApiGatewayV2::Integration",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "WebsocketsApi"
+                },
+                "IntegrationType": "AWS_PROXY",
+                "IntegrationUri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "OnDisconnectLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              }
+            },
+            "OnDefaultWebsocketsIntegration": {
+              "Type": "AWS::ApiGatewayV2::Integration",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "WebsocketsApi"
+                },
+                "IntegrationType": "AWS_PROXY",
+                "IntegrationUri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "OnDefaultLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              }
+            },
+            "OnConnectLambdaPermissionWebsockets": {
+              "Type": "AWS::Lambda::Permission",
+              "DependsOn": [
+                "WebsocketsApi",
+                "OnConnectLambdaFunction"
+              ],
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "OnConnectLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com"
+              }
+            },
+            "OnDisconnectLambdaPermissionWebsockets": {
+              "Type": "AWS::Lambda::Permission",
+              "DependsOn": [
+                "WebsocketsApi",
+                "OnDisconnectLambdaFunction"
+              ],
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "OnDisconnectLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com"
+              }
+            },
+            "OnDefaultLambdaPermissionWebsockets": {
+              "Type": "AWS::Lambda::Permission",
+              "DependsOn": [
+                "WebsocketsApi",
+                "OnDefaultLambdaFunction"
+              ],
+              "Properties": {
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "OnDefaultLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "Action": "lambda:InvokeFunction",
+                "Principal": "apigateway.amazonaws.com"
+              }
+            },
+            "SconnectWebsocketsRoute": {
+              "Type": "AWS::ApiGatewayV2::Route",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "WebsocketsApi"
+                },
+                "RouteKey": "$connect",
+                "AuthorizationType": "NONE",
+                "Target": {
+                  "Fn::Join": [
+                    "/",
+                    [
+                      "integrations",
+                      {
+                        "Ref": "OnConnectWebsocketsIntegration"
+                      }
+                    ]
+                  ]
+                }
+              }
+            },
+            "SdisconnectWebsocketsRoute": {
+              "Type": "AWS::ApiGatewayV2::Route",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "WebsocketsApi"
+                },
+                "RouteKey": "$disconnect",
+                "AuthorizationType": "NONE",
+                "Target": {
+                  "Fn::Join": [
+                    "/",
+                    [
+                      "integrations",
+                      {
+                        "Ref": "OnDisconnectWebsocketsIntegration"
+                      }
+                    ]
+                  ]
+                }
+              }
+            },
+            "SdefaultWebsocketsRoute": {
+              "Type": "AWS::ApiGatewayV2::Route",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "WebsocketsApi"
+                },
+                "RouteKey": "$default",
+                "AuthorizationType": "NONE",
+                "Target": {
+                  "Fn::Join": [
+                    "/",
+                    [
+                      "integrations",
+                      {
+                        "Ref": "OnDefaultWebsocketsIntegration"
+                      }
+                    ]
+                  ]
+                }
+              }
+            },
+            "WebsocketsDeploymentStage": {
+              "Type": "AWS::ApiGatewayV2::Stage",
+              "Properties": {
+                "ApiId": {
+                  "Ref": "WebsocketsApi"
+                },
+                "StageName": "dev",
+                "Description": "Serverless Websockets",
+                "DeploymentId": {
+                  "Ref": "WebsocketsDeploymentoEwFlUW89njapDH4gRx3ZJdkqXc5cv1O3Z0JgcIPqw0"
+                }
+              }
+            },
+            "WebsocketsDeploymentoEwFlUW89njapDH4gRx3ZJdkqXc5cv1O3Z0JgcIPqw0": {
+              "Type": "AWS::ApiGatewayV2::Deployment",
+              "DependsOn": [
+                "SconnectWebsocketsRoute",
+                "SdisconnectWebsocketsRoute",
+                "SdefaultWebsocketsRoute"
+              ],
+              "Properties": {
+                "ApiId": {
+                  "Ref": "WebsocketsApi"
+                },
+                "Description": "Serverless Websockets"
+              }
+            },
+            "AlertProcessorEventSourceMappingDynamodbReports": {
+              "Type": "AWS::Lambda::EventSourceMapping",
+              "DependsOn": [
+                "IamRoleLambdaExecution"
+              ],
+              "Properties": {
+                "BatchSize": 10,
+                "Enabled": true,
+                "EventSourceArn": "arn:aws:dynamodb:us-east-1:123456789012:table/reports/stream/2021-01-01T00:00:00.000",
+                "FunctionName": {
+                  "Fn::GetAtt": [
+                    "AlertProcessorLambdaFunction",
+                    "Arn"
+                  ]
+                },
+                "ParallelizationFactor": 2,
+                "StartingPosition": "LATEST"
+              }
+            },
+            "WSConnectionTable": {
+              "Type": "AWS::DynamoDB::Table",
+              "Properties": {
+                "TableName": "ws_connections-dev",
+                "BillingMode": "PAY_PER_REQUEST",
+                "AttributeDefinitions": [
+                  {
+                    "AttributeName": "connectionId",
+                    "AttributeType": "S"
+                  },
+                  {
+                    "AttributeName": "userId",
+                    "AttributeType": "S"
+                  },
+                  {
+                    "AttributeName": "createdAt",
+                    "AttributeType": "N"
+                  }
+                ],
+                "KeySchema": [
+                  {
+                    "AttributeName": "connectionId",
+                    "KeyType": "HASH"
+                  }
+                ],
+                "GlobalSecondaryIndexes": [
+                  {
+                    "IndexName": "userIdIndex",
+                    "KeySchema": [
+                      {
+                        "AttributeName": "userId",
+                        "KeyType": "HASH"
+                      },
+                      {
+                        "AttributeName": "createdAt",
+                        "KeyType": "RANGE"
+                      }
+                    ],
+                    "Projection": {
+                      "ProjectionType": "ALL"
+                    }
+                  }
+                ],
+                "TimeToLiveSpecification": {
+                  "AttributeName": "expiresAt",
+                  "Enabled": true
+                },
+                "Tags": [
+                  {
+                    "Key": "Stage",
+                    "Value": "dev"
+                  },
+                  {
+                    "Key": "Service",
+                    "Value": "civia-lambdas"
+                  }
+                ]
+              }
+            }
+          },
+          "Outputs": {
+            "ServerlessDeploymentBucketName": {
+              "Value": "civia",
+              "Export": {
+                "Name": "sls-civia-lambdas-dev-ServerlessDeploymentBucketName"
+              }
+            },
+            "SimpleEchoLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "SimpleEchoLambdaVersionUBle0YXVDXmpYB8sLmH2RJMn68wgOoFIwnRKCmuPs"
+              },
+              "Export": {
+                "Name": "sls-civia-lambdas-dev-SimpleEchoLambdaFunctionQualifiedArn"
+              }
+            },
+            "HelloWorldLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "HelloWorldLambdaVersionqPJ8bDZH3xntWYat5rgKkqwnduoCa3rfDTOEyBpxXg"
+              },
+              "Export": {
+                "Name": "sls-civia-lambdas-dev-HelloWorldLambdaFunctionQualifiedArn"
+              }
+            },
+            "OnDefaultLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "OnDefaultLambdaVersionxCWpliadG2cqyDNqEIPf3KMoMlI1dLhIEhN07QZ8"
+              },
+              "Export": {
+                "Name": "sls-civia-lambdas-dev-OnDefaultLambdaFunctionQualifiedArn"
+              }
+            },
+            "AlertProcessorLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "AlertProcessorLambdaVersionyUYqpkb6xBV74QiOsqGhWcwfnkHB8l3rzvQqqJnPBTY"
+              },
+              "Export": {
+                "Name": "sls-civia-lambdas-dev-AlertProcessorLambdaFunctionQualifiedArn"
+              }
+            },
+            "OnDisconnectLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "OnDisconnectLambdaVersionNd5m8lZPWdmHqw3WpnnDYdH5zeUqlwpGRrw6fLU"
+              },
+              "Export": {
+                "Name": "sls-civia-lambdas-dev-OnDisconnectLambdaFunctionQualifiedArn"
+              }
+            },
+            "OnConnectLambdaFunctionQualifiedArn": {
+              "Description": "Current Lambda function version",
+              "Value": {
+                "Ref": "OnConnectLambdaVersionPOiLzl0EPlWZuP9QW5FYu2KAGx4uM10SaE29kbQEYE"
+              },
+              "Export": {
+                "Name": "sls-civia-lambdas-dev-OnConnectLambdaFunctionQualifiedArn"
+              }
+            },
+            "ServiceEndpoint": {
+              "Description": "URL of the service endpoint",
+              "Value": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "https://",
+                    {
+                      "Ref": "ApiGatewayRestApi"
+                    },
+                    ".execute-api.",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ".",
+                    {
+                      "Ref": "AWS::URLSuffix"
+                    },
+                    "/dev"
+                  ]
+                ]
+              },
+              "Export": {
+                "Name": "sls-civia-lambdas-dev-ServiceEndpoint"
+              }
+            },
+            "ServiceEndpointWebsocket": {
+              "Description": "URL of the service endpoint",
+              "Value": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "wss://",
+                    {
+                      "Ref": "WebsocketsApi"
+                    },
+                    ".execute-api.",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ".",
+                    {
+                      "Ref": "AWS::URLSuffix"
+                    },
+                    "/dev"
+                  ]
+                ]
+              },
+              "Export": {
+                "Name": "sls-civia-lambdas-dev-ServiceEndpointWebsocket"
+              }
+            }
+          }
+        },
+        "vpc": {}
+      },
+      "package": {
+        "individually": true,
+        "patterns": [
+          "!node_modules/**",
+          "!.git/**",
+          "!coverage/**",
+          "!.env.local"
+        ],
+        "artifactsS3KeyDirname": "serverless/civia-lambdas/dev/code-artifacts",
+        "deploymentBucket": "civia",
+        "artifactDirectoryName": "serverless/civia-lambdas/dev/1777827537488-2026-05-03T16:58:57.488Z"
+      },
+      "functions": {
+        "helloWorld": {
+          "handler": "lib/lambdaHandlers.helloWorld",
+          "events": [
+            {
+              "http": {
+                "path": "hello",
+                "method": "get",
+                "cors": {
+                  "origin": "*",
+                  "methods": [
+                    "OPTIONS",
+                    "GET"
+                  ],
+                  "headers": [
+                    "Content-Type",
+                    "X-Amz-Date",
+                    "Authorization",
+                    "X-Api-Key",
+                    "X-Amz-Security-Token",
+                    "X-Amz-User-Agent",
+                    "X-Amzn-Trace-Id"
+                  ],
+                  "allowCredentials": "<REDACTED>"
+                },
+                "integration": "AWS_PROXY"
+              }
+            }
+          ],
+          "package": {
+            "patterns": [
+              "lib/**",
+              "node_modules/**"
+            ],
+            "artifact": ".serverless\\helloWorld.zip"
+          },
+          "name": "civia-lambdas-dev-helloWorld",
+          "memory": 512,
+          "timeout": 30,
+          "runtime": "nodejs22.x",
+          "vpc": {},
+          "versionLogicalId": "HelloWorldLambdaVersionqPJ8bDZH3xntWYat5rgKkqwnduoCa3rfDTOEyBpxXg"
+        },
+        "simpleEcho": {
+          "handler": "lib/lambdaHandlers.simpleEcho",
+          "events": [
+            {
+              "http": {
+                "path": "echo",
+                "method": "post",
+                "cors": {
+                  "origin": "*",
+                  "methods": [
+                    "OPTIONS",
+                    "POST"
+                  ],
+                  "headers": [
+                    "Content-Type",
+                    "X-Amz-Date",
+                    "Authorization",
+                    "X-Api-Key",
+                    "X-Amz-Security-Token",
+                    "X-Amz-User-Agent",
+                    "X-Amzn-Trace-Id"
+                  ],
+                  "allowCredentials": "<REDACTED>"
+                },
+                "integration": "AWS_PROXY"
+              }
+            }
+          ],
+          "package": {
+            "patterns": [
+              "lib/**",
+              "node_modules/**"
+            ],
+            "artifact": ".serverless\\simpleEcho.zip"
+          },
+          "name": "civia-lambdas-dev-simpleEcho",
+          "memory": 512,
+          "timeout": 30,
+          "runtime": "nodejs22.x",
+          "vpc": {},
+          "versionLogicalId": "SimpleEchoLambdaVersionUBle0YXVDXmpYB8sLmH2RJMn68wgOoFIwnRKCmuPs"
+        },
+        "alertProcessor": {
+          "handler": "lib/lambdaHandlers.alertProcessor",
+          "events": [
+            {
+              "stream": {
+                "type": "dynamodb",
+                "arn": "arn:aws:dynamodb:us-east-1:123456789012:table/reports/stream/2021-01-01T00:00:00.000",
+                "batchSize": 10,
+                "startingPosition": "LATEST",
+                "parallelizationFactor": 2
+              }
+            }
+          ],
+          "environment": {
+            "WS_CONNECTION_TABLE": "ws_connections",
+            "WS_API_ENDPOINT": "https://abcdef123.execute-api.us-east-1.amazonaws.com/dev"
+          },
+          "package": {
+            "patterns": [
+              "lib/**",
+              "node_modules/**"
+            ],
+            "artifact": ".serverless\\alertProcessor.zip"
+          },
+          "name": "civia-lambdas-dev-alertProcessor",
+          "memory": 512,
+          "timeout": 30,
+          "runtime": "nodejs22.x",
+          "vpc": {},
+          "versionLogicalId": "AlertProcessorLambdaVersionyUYqpkb6xBV74QiOsqGhWcwfnkHB8l3rzvQqqJnPBTY"
+        },
+        "onConnect": {
+          "handler": "lib/lambdaHandlers.onConnect",
+          "events": [
+            {
+              "websocket": {
+                "route": "$connect"
+              }
+            }
+          ],
+          "environment": {
+            "WS_CONNECTION_TABLE": "ws_connections"
+          },
+          "package": {
+            "patterns": [
+              "lib/**",
+              "node_modules/**"
+            ],
+            "artifact": ".serverless\\onConnect.zip"
+          },
+          "name": "civia-lambdas-dev-onConnect",
+          "memory": 512,
+          "timeout": 30,
+          "runtime": "nodejs22.x",
+          "vpc": {},
+          "versionLogicalId": "OnConnectLambdaVersionPOiLzl0EPlWZuP9QW5FYu2KAGx4uM10SaE29kbQEYE"
+        },
+        "onDisconnect": {
+          "handler": "lib/lambdaHandlers.onDisconnect",
+          "events": [
+            {
+              "websocket": {
+                "route": "$disconnect"
+              }
+            }
+          ],
+          "environment": {
+            "WS_CONNECTION_TABLE": "ws_connections"
+          },
+          "package": {
+            "patterns": [
+              "lib/**",
+              "node_modules/**"
+            ],
+            "artifact": ".serverless\\onDisconnect.zip"
+          },
+          "name": "civia-lambdas-dev-onDisconnect",
+          "memory": 512,
+          "timeout": 30,
+          "runtime": "nodejs22.x",
+          "vpc": {},
+          "versionLogicalId": "OnDisconnectLambdaVersionNd5m8lZPWdmHqw3WpnnDYdH5zeUqlwpGRrw6fLU"
+        },
+        "onDefault": {
+          "handler": "lib/lambdaHandlers.onDefault",
+          "events": [
+            {
+              "websocket": {
+                "route": "$default"
+              }
+            }
+          ],
+          "package": {
+            "patterns": [
+              "lib/**",
+              "node_modules/**"
+            ],
+            "artifact": ".serverless\\onDefault.zip"
+          },
+          "name": "civia-lambdas-dev-onDefault",
+          "memory": 512,
+          "timeout": 30,
+          "runtime": "nodejs22.x",
+          "vpc": {},
+          "versionLogicalId": "OnDefaultLambdaVersionxCWpliadG2cqyDNqEIPf3KMoMlI1dLhIEhN07QZ8"
+        }
+      },
+      "plugins": [
+        "serverless-plugin-warmup",
+        "serverless-offline"
+      ],
+      "custom": {
+        "warmup": {
+          "default": {
+            "enabled": false,
+            "events": [
+              {
+                "schedule": "rate(5 minutes)"
+              }
+            ],
+            "concurrency": 1
+          }
+        }
+      },
+      "resources": {
+        "Resources": {
+          "WSConnectionTable": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "ws_connections-dev",
+              "BillingMode": "PAY_PER_REQUEST",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "connectionId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "userId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "createdAt",
+                  "AttributeType": "N"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "connectionId",
+                  "KeyType": "HASH"
+                }
+              ],
+              "GlobalSecondaryIndexes": [
+                {
+                  "IndexName": "userIdIndex",
+                  "KeySchema": [
+                    {
+                      "AttributeName": "userId",
+                      "KeyType": "HASH"
+                    },
+                    {
+                      "AttributeName": "createdAt",
+                      "KeyType": "RANGE"
+                    }
+                  ],
+                  "Projection": {
+                    "ProjectionType": "ALL"
+                  }
+                }
+              ],
+              "TimeToLiveSpecification": {
+                "AttributeName": "expiresAt",
+                "Enabled": true
+              },
+              "Tags": [
+                {
+                  "Key": "Stage",
+                  "Value": "dev"
+                },
+                {
+                  "Key": "Service",
+                  "Value": "civia-lambdas"
+                }
+              ]
+            }
+          }
+        },
+        "Outputs": {}
+      },
+      "outputs": {
+        "HelloWorldUrl": {
+          "Description": "Hello World API endpoint",
+          "Value": {
+            "Fn::Sub": "https://${ApiGatewayRestApi}.execute-api.${AWS:Region}.amazonaws.com/dev/hello"
+          }
+        },
+        "EchoUrl": {
+          "Description": "Echo API endpoint",
+          "Value": {
+            "Fn::Sub": "https://${ApiGatewayRestApi}.execute-api.${AWS:Region}.amazonaws.com/dev/echo"
+          }
+        },
+        "WebSocketUrl": {
+          "Description": "WebSocket API URL",
+          "Value": {
+            "Fn::Sub": "wss://${WebsocketsApi}.execute-api.${AWS:Region}.amazonaws.com/dev"
+          }
+        },
+        "WSConnectionTable": {
+          "Description": "DynamoDB table for WebSocket connections",
+          "Value": {
+            "Ref": "WSConnectionTable"
+          },
+          "Export": {
+            "Name": "civia-lambdas-ws-table-dev"
+          }
+        }
+      }
+    },
+    "provider": {
+      "name": "aws",
+      "region": "us-east-1",
+      "runtime": "nodejs22.x",
+      "stage": "dev",
+      "deploymentBucket": "civia",
+      "memorySize": 512,
+      "timeout": 30,
+      "architecture": "arm64",
+      "iam": {
+        "role": {
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": [
+                "logs:CreateLogGroup",
+                "logs:CreateLogStream",
+                "logs:PutLogEvents"
+              ],
+              "Resource": "arn:aws:logs:*:*:*"
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "dynamodb:Query",
+                "dynamodb:Scan",
+                "dynamodb:GetItem",
+                "dynamodb:PutItem",
+                "dynamodb:UpdateItem",
+                "dynamodb:DeleteItem",
+                "dynamodb:DescribeStream",
+                "dynamodb:GetRecords",
+                "dynamodb:GetShardIterator",
+                "dynamodb:ListStreams"
+              ],
+              "Resource": "arn:aws:dynamodb:us-east-1:260448776056:table/*"
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "s3:GetObject",
+                "s3:PutObject",
+                "s3:DeleteObject"
+              ],
+              "Resource": "arn:aws:s3:::*"
+            },
+            {
+              "Effect": "Allow",
+              "Action": [
+                "execute-api:ManageConnections"
+              ],
+              "Resource": "arn:aws:execute-api:*:*:*/@connections/*"
+            }
+          ]
+        }
+      },
+      "environment": {
+        "STAGE": "dev",
+        "REGION": "us-east-1"
+      },
+      "versionFunctions": true,
+      "compiledCloudFormationTemplate": {
+        "AWSTemplateFormatVersion": "2010-09-09",
+        "Description": "The AWS CloudFormation template for this Serverless application",
+        "Resources": {
+          "HelloWorldLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/civia-lambdas-dev-helloWorld"
+            }
+          },
+          "SimpleEchoLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/civia-lambdas-dev-simpleEcho"
+            }
+          },
+          "AlertProcessorLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/civia-lambdas-dev-alertProcessor"
+            }
+          },
+          "OnConnectLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/civia-lambdas-dev-onConnect"
+            }
+          },
+          "OnDisconnectLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/civia-lambdas-dev-onDisconnect"
+            }
+          },
+          "OnDefaultLogGroup": {
+            "Type": "AWS::Logs::LogGroup",
+            "Properties": {
+              "LogGroupName": "/aws/lambda/civia-lambdas-dev-onDefault"
+            }
+          },
+          "IamRoleLambdaExecution": {
+            "Type": "AWS::IAM::Role",
+            "Properties": {
+              "AssumeRolePolicyDocument": {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": {
+                      "Service": [
+                        "lambda.amazonaws.com"
+                      ]
+                    },
+                    "Action": [
+                      "sts:AssumeRole"
+                    ]
+                  }
+                ]
+              },
+              "Policies": [
+                {
+                  "PolicyName": {
+                    "Fn::Join": [
+                      "-",
+                      [
+                        "civia-lambdas",
+                        "dev",
+                        "lambda"
+                      ]
+                    ]
+                  },
+                  "PolicyDocument": {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:CreateLogStream",
+                          "logs:CreateLogGroup",
+                          "logs:TagResource"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/civia-lambdas-dev*:*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:PutLogEvents"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/civia-lambdas-dev*:*:*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "logs:CreateLogGroup",
+                          "logs:CreateLogStream",
+                          "logs:PutLogEvents"
+                        ],
+                        "Resource": "arn:aws:logs:*:*:*"
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "dynamodb:Query",
+                          "dynamodb:Scan",
+                          "dynamodb:GetItem",
+                          "dynamodb:PutItem",
+                          "dynamodb:UpdateItem",
+                          "dynamodb:DeleteItem",
+                          "dynamodb:DescribeStream",
+                          "dynamodb:GetRecords",
+                          "dynamodb:GetShardIterator",
+                          "dynamodb:ListStreams"
+                        ],
+                        "Resource": "arn:aws:dynamodb:us-east-1:260448776056:table/*"
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "s3:GetObject",
+                          "s3:PutObject",
+                          "s3:DeleteObject"
+                        ],
+                        "Resource": "arn:aws:s3:::*"
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "execute-api:ManageConnections"
+                        ],
+                        "Resource": "arn:aws:execute-api:*:*:*/@connections/*"
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "execute-api:ManageConnections"
+                        ],
+                        "Resource": [
+                          {
+                            "Fn::Sub": "arn:${AWS::Partition}:execute-api:*:*:*/@connections/*"
+                          }
+                        ]
+                      },
+                      {
+                        "Effect": "Allow",
+                        "Action": [
+                          "dynamodb:GetRecords",
+                          "dynamodb:GetShardIterator",
+                          "dynamodb:DescribeStream",
+                          "dynamodb:ListStreams"
+                        ],
+                        "Resource": [
+                          "arn:aws:dynamodb:us-east-1:123456789012:table/reports/stream/2021-01-01T00:00:00.000"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "Path": "/",
+              "RoleName": {
+                "Fn::Join": [
+                  "-",
+                  [
+                    "civia-lambdas",
+                    "dev",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    "lambdaRole"
+                  ]
+                ]
+              }
+            }
+          },
+          "HelloWorldLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "civia",
+                "S3Key": "serverless/civia-lambdas/dev/1777827537488-2026-05-03T16:58:57.488Z/helloWorld.zip"
+              },
+              "Handler": "lib/lambdaHandlers.helloWorld",
+              "Runtime": "nodejs22.x",
+              "FunctionName": "civia-lambdas-dev-helloWorld",
+              "MemorySize": 512,
+              "Timeout": 30,
+              "Architectures": [
+                "arm64"
+              ],
+              "Environment": {
+                "Variables": {
+                  "STAGE": "dev",
+                  "REGION": "us-east-1"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "HelloWorldLogGroup"
+            ]
+          },
+          "SimpleEchoLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "civia",
+                "S3Key": "serverless/civia-lambdas/dev/1777827537488-2026-05-03T16:58:57.488Z/simpleEcho.zip"
+              },
+              "Handler": "lib/lambdaHandlers.simpleEcho",
+              "Runtime": "nodejs22.x",
+              "FunctionName": "civia-lambdas-dev-simpleEcho",
+              "MemorySize": 512,
+              "Timeout": 30,
+              "Architectures": [
+                "arm64"
+              ],
+              "Environment": {
+                "Variables": {
+                  "STAGE": "dev",
+                  "REGION": "us-east-1"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "SimpleEchoLogGroup"
+            ]
+          },
+          "AlertProcessorLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "civia",
+                "S3Key": "serverless/civia-lambdas/dev/1777827537488-2026-05-03T16:58:57.488Z/alertProcessor.zip"
+              },
+              "Handler": "lib/lambdaHandlers.alertProcessor",
+              "Runtime": "nodejs22.x",
+              "FunctionName": "civia-lambdas-dev-alertProcessor",
+              "MemorySize": 512,
+              "Timeout": 30,
+              "Architectures": [
+                "arm64"
+              ],
+              "Environment": {
+                "Variables": {
+                  "STAGE": "dev",
+                  "REGION": "us-east-1",
+                  "WS_CONNECTION_TABLE": "ws_connections",
+                  "WS_API_ENDPOINT": "https://abcdef123.execute-api.us-east-1.amazonaws.com/dev"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "AlertProcessorLogGroup"
+            ]
+          },
+          "OnConnectLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "civia",
+                "S3Key": "serverless/civia-lambdas/dev/1777827537488-2026-05-03T16:58:57.488Z/onConnect.zip"
+              },
+              "Handler": "lib/lambdaHandlers.onConnect",
+              "Runtime": "nodejs22.x",
+              "FunctionName": "civia-lambdas-dev-onConnect",
+              "MemorySize": 512,
+              "Timeout": 30,
+              "Architectures": [
+                "arm64"
+              ],
+              "Environment": {
+                "Variables": {
+                  "STAGE": "dev",
+                  "REGION": "us-east-1",
+                  "WS_CONNECTION_TABLE": "ws_connections"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "OnConnectLogGroup"
+            ]
+          },
+          "OnDisconnectLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "civia",
+                "S3Key": "serverless/civia-lambdas/dev/1777827537488-2026-05-03T16:58:57.488Z/onDisconnect.zip"
+              },
+              "Handler": "lib/lambdaHandlers.onDisconnect",
+              "Runtime": "nodejs22.x",
+              "FunctionName": "civia-lambdas-dev-onDisconnect",
+              "MemorySize": 512,
+              "Timeout": 30,
+              "Architectures": [
+                "arm64"
+              ],
+              "Environment": {
+                "Variables": {
+                  "STAGE": "dev",
+                  "REGION": "us-east-1",
+                  "WS_CONNECTION_TABLE": "ws_connections"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "OnDisconnectLogGroup"
+            ]
+          },
+          "OnDefaultLambdaFunction": {
+            "Type": "AWS::Lambda::Function",
+            "Properties": {
+              "Code": {
+                "S3Bucket": "civia",
+                "S3Key": "serverless/civia-lambdas/dev/1777827537488-2026-05-03T16:58:57.488Z/onDefault.zip"
+              },
+              "Handler": "lib/lambdaHandlers.onDefault",
+              "Runtime": "nodejs22.x",
+              "FunctionName": "civia-lambdas-dev-onDefault",
+              "MemorySize": 512,
+              "Timeout": 30,
+              "Architectures": [
+                "arm64"
+              ],
+              "Environment": {
+                "Variables": {
+                  "STAGE": "dev",
+                  "REGION": "us-east-1"
+                }
+              },
+              "Role": {
+                "Fn::GetAtt": [
+                  "IamRoleLambdaExecution",
+                  "Arn"
+                ]
+              }
+            },
+            "DependsOn": [
+              "OnDefaultLogGroup"
+            ]
+          },
+          "SimpleEchoLambdaVersionUBle0YXVDXmpYB8sLmH2RJMn68wgOoFIwnRKCmuPs": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "SimpleEchoLambdaFunction"
+              },
+              "CodeSha256": "tdG7b2i6/AfWzaw2baFssuZRXDuGVUsJ3P6AzOGYs8I="
+            }
+          },
+          "HelloWorldLambdaVersionqPJ8bDZH3xntWYat5rgKkqwnduoCa3rfDTOEyBpxXg": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "HelloWorldLambdaFunction"
+              },
+              "CodeSha256": "tdG7b2i6/AfWzaw2baFssuZRXDuGVUsJ3P6AzOGYs8I="
+            }
+          },
+          "OnDefaultLambdaVersionxCWpliadG2cqyDNqEIPf3KMoMlI1dLhIEhN07QZ8": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "OnDefaultLambdaFunction"
+              },
+              "CodeSha256": "tdG7b2i6/AfWzaw2baFssuZRXDuGVUsJ3P6AzOGYs8I="
+            }
+          },
+          "AlertProcessorLambdaVersionyUYqpkb6xBV74QiOsqGhWcwfnkHB8l3rzvQqqJnPBTY": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "AlertProcessorLambdaFunction"
+              },
+              "CodeSha256": "tdG7b2i6/AfWzaw2baFssuZRXDuGVUsJ3P6AzOGYs8I="
+            }
+          },
+          "OnDisconnectLambdaVersionNd5m8lZPWdmHqw3WpnnDYdH5zeUqlwpGRrw6fLU": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "OnDisconnectLambdaFunction"
+              },
+              "CodeSha256": "tdG7b2i6/AfWzaw2baFssuZRXDuGVUsJ3P6AzOGYs8I="
+            }
+          },
+          "OnConnectLambdaVersionPOiLzl0EPlWZuP9QW5FYu2KAGx4uM10SaE29kbQEYE": {
+            "Type": "AWS::Lambda::Version",
+            "DeletionPolicy": "Retain",
+            "Properties": {
+              "FunctionName": {
+                "Ref": "OnConnectLambdaFunction"
+              },
+              "CodeSha256": "tdG7b2i6/AfWzaw2baFssuZRXDuGVUsJ3P6AzOGYs8I="
+            }
+          },
+          "ApiGatewayRestApi": {
+            "Type": "AWS::ApiGateway::RestApi",
+            "Properties": {
+              "Name": "dev-civia-lambdas",
+              "EndpointConfiguration": {
+                "Types": [
+                  "EDGE"
+                ]
+              },
+              "Policy": ""
+            }
+          },
+          "ApiGatewayResourceHello": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Fn::GetAtt": [
+                  "ApiGatewayRestApi",
+                  "RootResourceId"
+                ]
+              },
+              "PathPart": "hello",
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              }
+            }
+          },
+          "ApiGatewayResourceEcho": {
+            "Type": "AWS::ApiGateway::Resource",
+            "Properties": {
+              "ParentId": {
+                "Fn::GetAtt": [
+                  "ApiGatewayRestApi",
+                  "RootResourceId"
+                ]
+              },
+              "PathPart": "echo",
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              }
+            }
+          },
+          "ApiGatewayMethodHelloOptions": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "AuthorizationType": "NONE",
+              "HttpMethod": "OPTIONS",
+              "MethodResponses": [
+                {
+                  "StatusCode": "200",
+                  "ResponseParameters": {
+                    "method.response.header.Access-Control-Allow-Origin": true,
+                    "method.response.header.Access-Control-Allow-Headers": true,
+                    "method.response.header.Access-Control-Allow-Methods": true
+                  },
+                  "ResponseModels": {}
+                }
+              ],
+              "RequestParameters": {},
+              "Integration": {
+                "Type": "MOCK",
+                "RequestTemplates": {
+                  "application/json": "{statusCode:200}"
+                },
+                "ContentHandling": "CONVERT_TO_TEXT",
+                "IntegrationResponses": [
+                  {
+                    "StatusCode": "200",
+                    "ResponseParameters": {
+                      "method.response.header.Access-Control-Allow-Origin": "'*'",
+                      "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,X-Amzn-Trace-Id'",
+                      "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,GET'"
+                    },
+                    "ResponseTemplates": {
+                      "application/json": ""
+                    }
+                  }
+                ]
+              },
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceHello"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              }
+            }
+          },
+          "ApiGatewayMethodEchoOptions": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "AuthorizationType": "NONE",
+              "HttpMethod": "OPTIONS",
+              "MethodResponses": [
+                {
+                  "StatusCode": "200",
+                  "ResponseParameters": {
+                    "method.response.header.Access-Control-Allow-Origin": true,
+                    "method.response.header.Access-Control-Allow-Headers": true,
+                    "method.response.header.Access-Control-Allow-Methods": true
+                  },
+                  "ResponseModels": {}
+                }
+              ],
+              "RequestParameters": {},
+              "Integration": {
+                "Type": "MOCK",
+                "RequestTemplates": {
+                  "application/json": "{statusCode:200}"
+                },
+                "ContentHandling": "CONVERT_TO_TEXT",
+                "IntegrationResponses": [
+                  {
+                    "StatusCode": "200",
+                    "ResponseParameters": {
+                      "method.response.header.Access-Control-Allow-Origin": "'*'",
+                      "method.response.header.Access-Control-Allow-Headers": "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token,X-Amz-User-Agent,X-Amzn-Trace-Id'",
+                      "method.response.header.Access-Control-Allow-Methods": "'OPTIONS,POST'"
+                    },
+                    "ResponseTemplates": {
+                      "application/json": ""
+                    }
+                  }
+                ]
+              },
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceEcho"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              }
+            }
+          },
+          "ApiGatewayMethodHelloGet": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "HttpMethod": "GET",
+              "RequestParameters": {},
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceHello"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ApiKeyRequired": "<REDACTED>",
+              "AuthorizationType": "NONE",
+              "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+                "Uri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "HelloWorldLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              },
+              "MethodResponses": []
+            },
+            "DependsOn": [
+              "HelloWorldLambdaPermissionApiGateway"
+            ]
+          },
+          "ApiGatewayMethodEchoPost": {
+            "Type": "AWS::ApiGateway::Method",
+            "Properties": {
+              "HttpMethod": "POST",
+              "RequestParameters": {},
+              "ResourceId": {
+                "Ref": "ApiGatewayResourceEcho"
+              },
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "ApiKeyRequired": "<REDACTED>",
+              "AuthorizationType": "NONE",
+              "Integration": {
+                "IntegrationHttpMethod": "POST",
+                "Type": "AWS_PROXY",
+                "Uri": {
+                  "Fn::Join": [
+                    "",
+                    [
+                      "arn:",
+                      {
+                        "Ref": "AWS::Partition"
+                      },
+                      ":apigateway:",
+                      {
+                        "Ref": "AWS::Region"
+                      },
+                      ":lambda:path/2015-03-31/functions/",
+                      {
+                        "Fn::GetAtt": [
+                          "SimpleEchoLambdaFunction",
+                          "Arn"
+                        ]
+                      },
+                      "/invocations"
+                    ]
+                  ]
+                }
+              },
+              "MethodResponses": []
+            },
+            "DependsOn": [
+              "SimpleEchoLambdaPermissionApiGateway"
+            ]
+          },
+          "ApiGatewayDeployment1777827468918": {
+            "Type": "AWS::ApiGateway::Deployment",
+            "Properties": {
+              "RestApiId": {
+                "Ref": "ApiGatewayRestApi"
+              },
+              "StageName": "dev"
+            },
+            "DependsOn": [
+              "ApiGatewayMethodHelloOptions",
+              "ApiGatewayMethodEchoOptions",
+              "ApiGatewayMethodHelloGet",
+              "ApiGatewayMethodEchoPost"
+            ]
+          },
+          "HelloWorldLambdaPermissionApiGateway": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "HelloWorldLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "ApiGatewayRestApi"
+                    },
+                    "/*/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "SimpleEchoLambdaPermissionApiGateway": {
+            "Type": "AWS::Lambda::Permission",
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "SimpleEchoLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com",
+              "SourceArn": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":execute-api:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":",
+                    {
+                      "Ref": "AWS::AccountId"
+                    },
+                    ":",
+                    {
+                      "Ref": "ApiGatewayRestApi"
+                    },
+                    "/*/*"
+                  ]
+                ]
+              }
+            }
+          },
+          "WebsocketsApi": {
+            "Type": "AWS::ApiGatewayV2::Api",
+            "Properties": {
+              "Name": "dev-civia-lambdas-websockets",
+              "RouteSelectionExpression": "$request.body.action",
+              "Description": "Serverless Websockets",
+              "ProtocolType": "WEBSOCKET"
+            }
+          },
+          "OnConnectWebsocketsIntegration": {
+            "Type": "AWS::ApiGatewayV2::Integration",
+            "Properties": {
+              "ApiId": {
+                "Ref": "WebsocketsApi"
+              },
+              "IntegrationType": "AWS_PROXY",
+              "IntegrationUri": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":apigateway:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":lambda:path/2015-03-31/functions/",
+                    {
+                      "Fn::GetAtt": [
+                        "OnConnectLambdaFunction",
+                        "Arn"
+                      ]
+                    },
+                    "/invocations"
+                  ]
+                ]
+              }
+            }
+          },
+          "OnDisconnectWebsocketsIntegration": {
+            "Type": "AWS::ApiGatewayV2::Integration",
+            "Properties": {
+              "ApiId": {
+                "Ref": "WebsocketsApi"
+              },
+              "IntegrationType": "AWS_PROXY",
+              "IntegrationUri": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":apigateway:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":lambda:path/2015-03-31/functions/",
+                    {
+                      "Fn::GetAtt": [
+                        "OnDisconnectLambdaFunction",
+                        "Arn"
+                      ]
+                    },
+                    "/invocations"
+                  ]
+                ]
+              }
+            }
+          },
+          "OnDefaultWebsocketsIntegration": {
+            "Type": "AWS::ApiGatewayV2::Integration",
+            "Properties": {
+              "ApiId": {
+                "Ref": "WebsocketsApi"
+              },
+              "IntegrationType": "AWS_PROXY",
+              "IntegrationUri": {
+                "Fn::Join": [
+                  "",
+                  [
+                    "arn:",
+                    {
+                      "Ref": "AWS::Partition"
+                    },
+                    ":apigateway:",
+                    {
+                      "Ref": "AWS::Region"
+                    },
+                    ":lambda:path/2015-03-31/functions/",
+                    {
+                      "Fn::GetAtt": [
+                        "OnDefaultLambdaFunction",
+                        "Arn"
+                      ]
+                    },
+                    "/invocations"
+                  ]
+                ]
+              }
+            }
+          },
+          "OnConnectLambdaPermissionWebsockets": {
+            "Type": "AWS::Lambda::Permission",
+            "DependsOn": [
+              "WebsocketsApi",
+              "OnConnectLambdaFunction"
+            ],
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "OnConnectLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com"
+            }
+          },
+          "OnDisconnectLambdaPermissionWebsockets": {
+            "Type": "AWS::Lambda::Permission",
+            "DependsOn": [
+              "WebsocketsApi",
+              "OnDisconnectLambdaFunction"
+            ],
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "OnDisconnectLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com"
+            }
+          },
+          "OnDefaultLambdaPermissionWebsockets": {
+            "Type": "AWS::Lambda::Permission",
+            "DependsOn": [
+              "WebsocketsApi",
+              "OnDefaultLambdaFunction"
+            ],
+            "Properties": {
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "OnDefaultLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "Action": "lambda:InvokeFunction",
+              "Principal": "apigateway.amazonaws.com"
+            }
+          },
+          "SconnectWebsocketsRoute": {
+            "Type": "AWS::ApiGatewayV2::Route",
+            "Properties": {
+              "ApiId": {
+                "Ref": "WebsocketsApi"
+              },
+              "RouteKey": "$connect",
+              "AuthorizationType": "NONE",
+              "Target": {
+                "Fn::Join": [
+                  "/",
+                  [
+                    "integrations",
+                    {
+                      "Ref": "OnConnectWebsocketsIntegration"
+                    }
+                  ]
+                ]
+              }
+            }
+          },
+          "SdisconnectWebsocketsRoute": {
+            "Type": "AWS::ApiGatewayV2::Route",
+            "Properties": {
+              "ApiId": {
+                "Ref": "WebsocketsApi"
+              },
+              "RouteKey": "$disconnect",
+              "AuthorizationType": "NONE",
+              "Target": {
+                "Fn::Join": [
+                  "/",
+                  [
+                    "integrations",
+                    {
+                      "Ref": "OnDisconnectWebsocketsIntegration"
+                    }
+                  ]
+                ]
+              }
+            }
+          },
+          "SdefaultWebsocketsRoute": {
+            "Type": "AWS::ApiGatewayV2::Route",
+            "Properties": {
+              "ApiId": {
+                "Ref": "WebsocketsApi"
+              },
+              "RouteKey": "$default",
+              "AuthorizationType": "NONE",
+              "Target": {
+                "Fn::Join": [
+                  "/",
+                  [
+                    "integrations",
+                    {
+                      "Ref": "OnDefaultWebsocketsIntegration"
+                    }
+                  ]
+                ]
+              }
+            }
+          },
+          "WebsocketsDeploymentStage": {
+            "Type": "AWS::ApiGatewayV2::Stage",
+            "Properties": {
+              "ApiId": {
+                "Ref": "WebsocketsApi"
+              },
+              "StageName": "dev",
+              "Description": "Serverless Websockets",
+              "DeploymentId": {
+                "Ref": "WebsocketsDeploymentoEwFlUW89njapDH4gRx3ZJdkqXc5cv1O3Z0JgcIPqw0"
+              }
+            }
+          },
+          "WebsocketsDeploymentoEwFlUW89njapDH4gRx3ZJdkqXc5cv1O3Z0JgcIPqw0": {
+            "Type": "AWS::ApiGatewayV2::Deployment",
+            "DependsOn": [
+              "SconnectWebsocketsRoute",
+              "SdisconnectWebsocketsRoute",
+              "SdefaultWebsocketsRoute"
+            ],
+            "Properties": {
+              "ApiId": {
+                "Ref": "WebsocketsApi"
+              },
+              "Description": "Serverless Websockets"
+            }
+          },
+          "AlertProcessorEventSourceMappingDynamodbReports": {
+            "Type": "AWS::Lambda::EventSourceMapping",
+            "DependsOn": [
+              "IamRoleLambdaExecution"
+            ],
+            "Properties": {
+              "BatchSize": 10,
+              "Enabled": true,
+              "EventSourceArn": "arn:aws:dynamodb:us-east-1:123456789012:table/reports/stream/2021-01-01T00:00:00.000",
+              "FunctionName": {
+                "Fn::GetAtt": [
+                  "AlertProcessorLambdaFunction",
+                  "Arn"
+                ]
+              },
+              "ParallelizationFactor": 2,
+              "StartingPosition": "LATEST"
+            }
+          },
+          "WSConnectionTable": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "ws_connections-dev",
+              "BillingMode": "PAY_PER_REQUEST",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "connectionId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "userId",
+                  "AttributeType": "S"
+                },
+                {
+                  "AttributeName": "createdAt",
+                  "AttributeType": "N"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "connectionId",
+                  "KeyType": "HASH"
+                }
+              ],
+              "GlobalSecondaryIndexes": [
+                {
+                  "IndexName": "userIdIndex",
+                  "KeySchema": [
+                    {
+                      "AttributeName": "userId",
+                      "KeyType": "HASH"
+                    },
+                    {
+                      "AttributeName": "createdAt",
+                      "KeyType": "RANGE"
+                    }
+                  ],
+                  "Projection": {
+                    "ProjectionType": "ALL"
+                  }
+                }
+              ],
+              "TimeToLiveSpecification": {
+                "AttributeName": "expiresAt",
+                "Enabled": true
+              },
+              "Tags": [
+                {
+                  "Key": "Stage",
+                  "Value": "dev"
+                },
+                {
+                  "Key": "Service",
+                  "Value": "civia-lambdas"
+                }
+              ]
+            }
+          }
+        },
+        "Outputs": {
+          "ServerlessDeploymentBucketName": {
+            "Value": "civia",
+            "Export": {
+              "Name": "sls-civia-lambdas-dev-ServerlessDeploymentBucketName"
+            }
+          },
+          "SimpleEchoLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "SimpleEchoLambdaVersionUBle0YXVDXmpYB8sLmH2RJMn68wgOoFIwnRKCmuPs"
+            },
+            "Export": {
+              "Name": "sls-civia-lambdas-dev-SimpleEchoLambdaFunctionQualifiedArn"
+            }
+          },
+          "HelloWorldLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "HelloWorldLambdaVersionqPJ8bDZH3xntWYat5rgKkqwnduoCa3rfDTOEyBpxXg"
+            },
+            "Export": {
+              "Name": "sls-civia-lambdas-dev-HelloWorldLambdaFunctionQualifiedArn"
+            }
+          },
+          "OnDefaultLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "OnDefaultLambdaVersionxCWpliadG2cqyDNqEIPf3KMoMlI1dLhIEhN07QZ8"
+            },
+            "Export": {
+              "Name": "sls-civia-lambdas-dev-OnDefaultLambdaFunctionQualifiedArn"
+            }
+          },
+          "AlertProcessorLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "AlertProcessorLambdaVersionyUYqpkb6xBV74QiOsqGhWcwfnkHB8l3rzvQqqJnPBTY"
+            },
+            "Export": {
+              "Name": "sls-civia-lambdas-dev-AlertProcessorLambdaFunctionQualifiedArn"
+            }
+          },
+          "OnDisconnectLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "OnDisconnectLambdaVersionNd5m8lZPWdmHqw3WpnnDYdH5zeUqlwpGRrw6fLU"
+            },
+            "Export": {
+              "Name": "sls-civia-lambdas-dev-OnDisconnectLambdaFunctionQualifiedArn"
+            }
+          },
+          "OnConnectLambdaFunctionQualifiedArn": {
+            "Description": "Current Lambda function version",
+            "Value": {
+              "Ref": "OnConnectLambdaVersionPOiLzl0EPlWZuP9QW5FYu2KAGx4uM10SaE29kbQEYE"
+            },
+            "Export": {
+              "Name": "sls-civia-lambdas-dev-OnConnectLambdaFunctionQualifiedArn"
+            }
+          },
+          "ServiceEndpoint": {
+            "Description": "URL of the service endpoint",
+            "Value": {
+              "Fn::Join": [
+                "",
+                [
+                  "https://",
+                  {
+                    "Ref": "ApiGatewayRestApi"
+                  },
+                  ".execute-api.",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ".",
+                  {
+                    "Ref": "AWS::URLSuffix"
+                  },
+                  "/dev"
+                ]
+              ]
+            },
+            "Export": {
+              "Name": "sls-civia-lambdas-dev-ServiceEndpoint"
+            }
+          },
+          "ServiceEndpointWebsocket": {
+            "Description": "URL of the service endpoint",
+            "Value": {
+              "Fn::Join": [
+                "",
+                [
+                  "wss://",
+                  {
+                    "Ref": "WebsocketsApi"
+                  },
+                  ".execute-api.",
+                  {
+                    "Ref": "AWS::Region"
+                  },
+                  ".",
+                  {
+                    "Ref": "AWS::URLSuffix"
+                  },
+                  "/dev"
+                ]
+              ]
+            },
+            "Export": {
+              "Name": "sls-civia-lambdas-dev-ServiceEndpointWebsocket"
+            }
+          }
+        }
+      },
+      "vpc": {}
+    },
+    "dashboard": {
+      "isEnabledForService": false,
+      "requiredAuthentication": false,
+      "orgFeaturesInUse": null,
+      "orgObservabilityIntegrations": null,
+      "serviceAppId": null,
+      "serviceProvider": null,
+      "instanceParameters": null
+    },
+    "error": {
+      "message": "An error occurred: ApiGatewayRestApi - Resource handler returned message: \"User: arn:aws:iam::260448776056:user/nikhil is not authorized to perform: apigateway:PUT on resource: arn:aws:apigateway:us-east-1::/tags/arn%3Aaws%3Aapigateway%3Aus-east-1%3A%3A%2Frestapis%2F* because no identity-based policy allows the apigateway:PUT action (Service: ApiGateway, Status Code: 403, Request ID: fb02a4dd-536b-462a-9504-3562286f1fd6) (SDK Attempt Count: 1)\" (RequestToken: 1a89f41a-d2fa-107c-ce93-47918bfe1785, HandlerErrorCode: AccessDenied).",
+      "stack": "ServerlessError2: An error occurred: ApiGatewayRestApi - Resource handler returned message: \"User: arn:aws:iam::260448776056:user/nikhil is not authorized to perform: apigateway:PUT on resource: arn:aws:apigateway:us-east-1::/tags/arn%3Aaws%3Aapigateway%3Aus-east-1%3A%3A%2Frestapis%2F* because no identity-based policy allows the apigateway:PUT action (Service: ApiGateway, Status Code: 403, Request ID: fb02a4dd-536b-462a-9504-3562286f1fd6) (SDK Attempt Count: 1)\" (RequestToken: 1a89f41a-d2fa-107c-ce93-47918bfe1785, HandlerErrorCode: AccessDenied).\n    at file:///C:/Users/nikhi/.serverless/releases/4.35.0/package/dist/sf-core.js:1751:828\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async AwsDeploy.createFallback (file:///C:/Users/nikhi/.serverless/releases/4.35.0/package/dist/sf-core.js:1751:30436)\n    at async aws:deploy:deploy:updateStack (file:///C:/Users/nikhi/.serverless/releases/4.35.0/package/dist/sf-core.js:1762:8008)\n    at async PluginManager.runHooks (file:///C:/Users/nikhi/.serverless/releases/4.35.0/package/dist/sf-core.js:2320:11241)\n    at async PluginManager.invoke (file:///C:/Users/nikhi/.serverless/releases/4.35.0/package/dist/sf-core.js:2320:12010)\n    at async PluginManager.spawn (file:///C:/Users/nikhi/.serverless/releases/4.35.0/package/dist/sf-core.js:2320:12375)\n    at async PluginManager.runHooks (file:///C:/Users/nikhi/.serverless/releases/4.35.0/package/dist/sf-core.js:2320:11241)\n    at async PluginManager.invoke (file:///C:/Users/nikhi/.serverless/releases/4.35.0/package/dist/sf-core.js:2320:12010)\n    at async PluginManager.run (file:///C:/Users/nikhi/.serverless/releases/4.35.0/package/dist/sf-core.js:2320:12707)",
+      "code": "AWS_CLOUD_FORMATION_CREATE_STACK_INTERNAL_INSUFFICIENT_PERMISSIONS"
+    },
+    "serviceRawFile": "service: civia-lambdas\r\n\r\nframeworkVersion: '4'\r\n\r\nprovider:\r\n  name: aws\r\n  region: ${env:AWS_REGION, 'us-east-1'}\r\n  runtime: nodejs22.x\r\n  stage: ${env:STAGE, 'dev'}\r\n  deploymentBucket: civia\r\n  memorySize: 512\r\n  timeout: 30\r\n  architecture: arm64  # Cost-effective for Lambda\r\n  \r\n  # IAM role with basic permissions\r\n  iam:\r\n    role:\r\n      statements:\r\n        - Effect: Allow\r\n          Action:\r\n            - logs:CreateLogGroup\r\n            - logs:CreateLogStream\r\n            - logs:PutLogEvents\r\n          Resource: 'arn:aws:logs:*:*:*'\r\n        # DynamoDB permissions (if accessing tables)\r\n        - Effect: Allow\r\n          Action:\r\n            - dynamodb:Query\r\n            - dynamodb:Scan\r\n            - dynamodb:GetItem\r\n            - dynamodb:PutItem\r\n            - dynamodb:UpdateItem\r\n            - dynamodb:DeleteItem\r\n            - dynamodb:DescribeStream\r\n            - dynamodb:GetRecords\r\n            - dynamodb:GetShardIterator\r\n            - dynamodb:ListStreams\r\n          Resource: 'arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/*'\r\n        # S3 permissions\r\n        - Effect: Allow\r\n          Action:\r\n            - s3:GetObject\r\n            - s3:PutObject\r\n            - s3:DeleteObject\r\n          Resource: 'arn:aws:s3:::*'\r\n        # API Gateway Management API (for WebSocket)\r\n        - Effect: Allow\r\n          Action:\r\n            - execute-api:ManageConnections\r\n          Resource: 'arn:aws:execute-api:*:*:*/@connections/*'\r\n  \r\n  environment:\r\n    STAGE: ${self:provider.stage}\r\n    REGION: ${self:provider.region}\r\n\r\npackage:\r\n  individually: true  # Package each function separately for smaller artifacts\r\n  patterns:\r\n    - '!node_modules/**'\r\n    - '!.git/**'\r\n    - '!coverage/**'\r\n    - '!.env.local'\r\n\r\nfunctions:\r\n  # HTTP API handlers\r\n  helloWorld:\r\n    handler: lib/lambdaHandlers.helloWorld\r\n    events:\r\n      - http:\r\n          path: /hello\r\n          method: GET\r\n          cors: true\r\n    package:\r\n      patterns:\r\n        - 'lib/**'\r\n        - 'node_modules/**'\r\n\r\n  simpleEcho:\r\n    handler: lib/lambdaHandlers.simpleEcho\r\n    events:\r\n      - http:\r\n          path: /echo\r\n          method: POST\r\n          cors: true\r\n    package:\r\n      patterns:\r\n        - 'lib/**'\r\n        - 'node_modules/**'\r\n\r\n  # Alert processor (triggered by DynamoDB Streams)\r\n  alertProcessor:\r\n    handler: lib/lambdaHandlers.alertProcessor\r\n    events:\r\n      - stream:\r\n          type: dynamodb\r\n          arn: ${env:REPORTS_TABLE_STREAM_ARN, 'arn:aws:dynamodb:us-east-1:123456789012:table/reports/stream/2021-01-01T00:00:00.000'}\r\n          batchSize: 10\r\n          startingPosition: LATEST\r\n          parallelizationFactor: 2\r\n    environment:\r\n      WS_CONNECTION_TABLE: ${env:WS_CONNECTION_TABLE, 'ws_connections'}\r\n      WS_API_ENDPOINT: ${env:WS_API_ENDPOINT, 'https://abcdef123.execute-api.us-east-1.amazonaws.com/dev'}\r\n    package:\r\n      patterns:\r\n        - 'lib/**'\r\n        - 'node_modules/**'\r\n\r\n  # WebSocket connection handlers\r\n  onConnect:\r\n    handler: lib/lambdaHandlers.onConnect\r\n    events:\r\n      - websocket:\r\n          route: $connect\r\n    environment:\r\n      WS_CONNECTION_TABLE: ${env:WS_CONNECTION_TABLE, 'ws_connections'}\r\n    package:\r\n      patterns:\r\n        - 'lib/**'\r\n        - 'node_modules/**'\r\n\r\n  onDisconnect:\r\n    handler: lib/lambdaHandlers.onDisconnect\r\n    events:\r\n      - websocket:\r\n          route: $disconnect\r\n    environment:\r\n      WS_CONNECTION_TABLE: ${env:WS_CONNECTION_TABLE, 'ws_connections'}\r\n    package:\r\n      patterns:\r\n        - 'lib/**'\r\n        - 'node_modules/**'\r\n\r\n  onDefault:\r\n    handler: lib/lambdaHandlers.onDefault\r\n    events:\r\n      - websocket:\r\n          route: $default\r\n    package:\r\n      patterns:\r\n        - 'lib/**'\r\n        - 'node_modules/**'\r\n\r\n# Plugins for extended functionality\r\nplugins:\r\n  - serverless-plugin-warmup  # Optional: keep Lambdas warm\r\n  - serverless-offline        # Local testing\r\n\r\n# Custom configuration\r\ncustom:\r\n  warmup:\r\n    default:\r\n      enabled: ${env:WARMUP_ENABLED, false}\r\n      events:\r\n        - schedule: rate(5 minutes)\r\n      concurrency: 1\r\n\r\n# CloudFormation resources (DynamoDB tables, etc.)\r\nresources:\r\n  Resources:\r\n    WSConnectionTable:\r\n      Type: AWS::DynamoDB::Table\r\n      Properties:\r\n        TableName: ${env:WS_CONNECTION_TABLE, 'ws_connections-${self:provider.stage}'}\r\n        BillingMode: PAY_PER_REQUEST\r\n        AttributeDefinitions:\r\n          - AttributeName: connectionId\r\n            AttributeType: S\r\n          - AttributeName: userId\r\n            AttributeType: S\r\n          - AttributeName: createdAt\r\n            AttributeType: N\r\n        KeySchema:\r\n          - AttributeName: connectionId\r\n            KeyType: HASH\r\n        GlobalSecondaryIndexes:\r\n          - IndexName: userIdIndex\r\n            KeySchema:\r\n              - AttributeName: userId\r\n                KeyType: HASH\r\n              - AttributeName: createdAt\r\n                KeyType: RANGE\r\n            Projection:\r\n              ProjectionType: ALL\r\n        TimeToLiveSpecification:\r\n          AttributeName: expiresAt\r\n          Enabled: true\r\n        Tags:\r\n          - Key: Stage\r\n            Value: ${self:provider.stage}\r\n          - Key: Service\r\n            Value: civia-lambdas\r\n\r\noutputs:\r\n  HelloWorldUrl:\r\n    Description: 'Hello World API endpoint'\r\n    Value:\r\n      Fn::Sub: 'https://${ApiGatewayRestApi}.execute-api.${AWS:Region}.amazonaws.com/${self:provider.stage}/hello'\r\n  \r\n  EchoUrl:\r\n    Description: 'Echo API endpoint'\r\n    Value:\r\n      Fn::Sub: 'https://${ApiGatewayRestApi}.execute-api.${AWS:Region}.amazonaws.com/${self:provider.stage}/echo'\r\n  \r\n  WebSocketUrl:\r\n    Description: 'WebSocket API URL'\r\n    Value:\r\n      Fn::Sub: 'wss://${WebsocketsApi}.execute-api.${AWS:Region}.amazonaws.com/${self:provider.stage}'\r\n  \r\n  WSConnectionTable:\r\n    Description: 'DynamoDB table for WebSocket connections'\r\n    Value:\r\n      Ref: WSConnectionTable\r\n    Export:\r\n      Name: ${self:service}-ws-table-${self:provider.stage}\r\n",
+    "command": [
+      "deploy"
+    ],
+    "options": {},
+    "orgId": "0ffa54fe-8187-4c2c-9177-ae0bd2bf711f",
+    "orgName": "nikhilksingh",
+    "userId": "H0stgt06XpDFW1VBRw",
+    "userName": "nikhilksingh",
+    "serviceProviderAwsAccountId": "260448776056",
+    "serviceProviderAwsCfStackId": null,
+    "serviceProviderAwsCfStackCreated": null,
+    "serviceProviderAwsCfStackUpdated": null,
+    "serviceProviderAwsCfStackStatus": null,
+    "serviceProviderAwsCfStackOutputs": null
+  }
+}

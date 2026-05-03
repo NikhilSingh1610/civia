@@ -1,0 +1,214 @@
+service: civia-lambdas
+
+frameworkVersion: '4'
+
+provider:
+  name: aws
+  region: ${env:AWS_REGION, 'us-east-1'}
+  runtime: nodejs22.x
+  stage: ${env:STAGE, 'dev'}
+  deploymentBucket: civia
+  memorySize: 512
+  timeout: 30
+  architecture: arm64  # Cost-effective for Lambda
+  
+  # IAM role with basic permissions
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - logs:CreateLogGroup
+            - logs:CreateLogStream
+            - logs:PutLogEvents
+          Resource: 'arn:aws:logs:*:*:*'
+        # DynamoDB permissions (if accessing tables)
+        - Effect: Allow
+          Action:
+            - dynamodb:Query
+            - dynamodb:Scan
+            - dynamodb:GetItem
+            - dynamodb:PutItem
+            - dynamodb:UpdateItem
+            - dynamodb:DeleteItem
+            - dynamodb:DescribeStream
+            - dynamodb:GetRecords
+            - dynamodb:GetShardIterator
+            - dynamodb:ListStreams
+          Resource: 'arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/*'
+        # S3 permissions
+        - Effect: Allow
+          Action:
+            - s3:GetObject
+            - s3:PutObject
+            - s3:DeleteObject
+          Resource: 'arn:aws:s3:::*'
+        # API Gateway Management API (for WebSocket)
+        - Effect: Allow
+          Action:
+            - execute-api:ManageConnections
+          Resource: 'arn:aws:execute-api:*:*:*/@connections/*'
+  
+  environment:
+    STAGE: ${self:provider.stage}
+    REGION: ${self:provider.region}
+
+package:
+  individually: true  # Package each function separately for smaller artifacts
+  patterns:
+    - '!node_modules/**'
+    - '!.git/**'
+    - '!coverage/**'
+    - '!.env.local'
+
+functions:
+  # HTTP API handlers
+  helloWorld:
+    handler: lib/lambdaHandlers.helloWorld
+    events:
+      - http:
+          path: /hello
+          method: GET
+          cors: true
+    package:
+      patterns:
+        - 'lib/**'
+        - 'node_modules/**'
+
+  simpleEcho:
+    handler: lib/lambdaHandlers.simpleEcho
+    events:
+      - http:
+          path: /echo
+          method: POST
+          cors: true
+    package:
+      patterns:
+        - 'lib/**'
+        - 'node_modules/**'
+
+  # Alert processor (triggered by DynamoDB Streams)
+  alertProcessor:
+    handler: lib/lambdaHandlers.alertProcessor
+    events:
+      - stream:
+          type: dynamodb
+          arn: ${env:REPORTS_TABLE_STREAM_ARN, 'arn:aws:dynamodb:us-east-1:123456789012:table/reports/stream/2021-01-01T00:00:00.000'}
+          batchSize: 10
+          startingPosition: LATEST
+          parallelizationFactor: 2
+    environment:
+      WS_CONNECTION_TABLE: ${env:WS_CONNECTION_TABLE, 'ws_connections'}
+      WS_API_ENDPOINT: ${env:WS_API_ENDPOINT, 'https://abcdef123.execute-api.us-east-1.amazonaws.com/dev'}
+    package:
+      patterns:
+        - 'lib/**'
+        - 'node_modules/**'
+
+  # WebSocket connection handlers
+  onConnect:
+    handler: lib/lambdaHandlers.onConnect
+    events:
+      - websocket:
+          route: $connect
+    environment:
+      WS_CONNECTION_TABLE: ${env:WS_CONNECTION_TABLE, 'ws_connections'}
+    package:
+      patterns:
+        - 'lib/**'
+        - 'node_modules/**'
+
+  onDisconnect:
+    handler: lib/lambdaHandlers.onDisconnect
+    events:
+      - websocket:
+          route: $disconnect
+    environment:
+      WS_CONNECTION_TABLE: ${env:WS_CONNECTION_TABLE, 'ws_connections'}
+    package:
+      patterns:
+        - 'lib/**'
+        - 'node_modules/**'
+
+  onDefault:
+    handler: lib/lambdaHandlers.onDefault
+    events:
+      - websocket:
+          route: $default
+    package:
+      patterns:
+        - 'lib/**'
+        - 'node_modules/**'
+
+# Plugins for extended functionality
+plugins:
+  - serverless-plugin-warmup  # Optional: keep Lambdas warm
+  - serverless-offline        # Local testing
+
+# Custom configuration
+custom:
+  warmup:
+    default:
+      enabled: ${env:WARMUP_ENABLED, false}
+      events:
+        - schedule: rate(5 minutes)
+      concurrency: 1
+
+# CloudFormation resources (DynamoDB tables, etc.)
+resources:
+  Resources:
+    WSConnectionTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${env:WS_CONNECTION_TABLE, 'ws_connections-${self:provider.stage}'}
+        BillingMode: PAY_PER_REQUEST
+        AttributeDefinitions:
+          - AttributeName: connectionId
+            AttributeType: S
+          - AttributeName: userId
+            AttributeType: S
+          - AttributeName: createdAt
+            AttributeType: N
+        KeySchema:
+          - AttributeName: connectionId
+            KeyType: HASH
+        GlobalSecondaryIndexes:
+          - IndexName: userIdIndex
+            KeySchema:
+              - AttributeName: userId
+                KeyType: HASH
+              - AttributeName: createdAt
+                KeyType: RANGE
+            Projection:
+              ProjectionType: ALL
+        TimeToLiveSpecification:
+          AttributeName: expiresAt
+          Enabled: true
+        Tags:
+          - Key: Stage
+            Value: ${self:provider.stage}
+          - Key: Service
+            Value: civia-lambdas
+
+outputs:
+  HelloWorldUrl:
+    Description: 'Hello World API endpoint'
+    Value:
+      Fn::Sub: 'https://${ApiGatewayRestApi}.execute-api.${AWS:Region}.amazonaws.com/${self:provider.stage}/hello'
+  
+  EchoUrl:
+    Description: 'Echo API endpoint'
+    Value:
+      Fn::Sub: 'https://${ApiGatewayRestApi}.execute-api.${AWS:Region}.amazonaws.com/${self:provider.stage}/echo'
+  
+  WebSocketUrl:
+    Description: 'WebSocket API URL'
+    Value:
+      Fn::Sub: 'wss://${WebsocketsApi}.execute-api.${AWS:Region}.amazonaws.com/${self:provider.stage}'
+  
+  WSConnectionTable:
+    Description: 'DynamoDB table for WebSocket connections'
+    Value:
+      Ref: WSConnectionTable
+    Export:
+      Name: ${self:service}-ws-table-${self:provider.stage}
